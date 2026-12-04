@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusPulse AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">🔥</div>
+  <div class="ttl"><h1>CampusPulse <span>AI</span></h1><p>Smart Classroom Fire Detection &amp; Emergency Response</p></div>
+  <div class="chip off" id="chipLive">● Offline – connect Arduino</div>
+  <div class="chip off" id="chipUsb">🔌 Arduino: Not connected</div>
+  <button class="btn primary" id="btnConn">Connect Arduino (USB)</button>
+  <div class="clock" id="clock"></div>
+</header>
+
+<div class="layout">
+  <nav id="nav">
+    <a data-v="dashboard" class="on">🏠 Dashboard</a>
+    <a data-v="readings">📟 Readings</a>
+    <a data-v="history">🕘 History</a>
+    <a data-v="alerts">🔔 Alerts <b id="alertBadge" class="badge" hidden>0</b></a>
+    <a data-v="settings">⚙️ Settings</a>
+    <a data-v="about">ℹ️ About</a>
+  </nav>
+
+  <main>
+    <!-- ================= DASHBOARD ================= -->
+    <section id="v-dashboard" class="view">
+      <div id="banner" class="panel banner safe">
+        <div class="bi" id="bIcon">✅</div>
+        <div class="bt"><h2 id="bTitle">System Status: SAFE</h2><p id="bText">Connect the Arduino to start monitoring.</p></div>
+        <div class="bc" id="bCount" hidden></div>
+        <button class="btn" id="btnAck" hidden>Acknowledge</button>
+      </div>
+
+      <div class="cards">
+        <div class="panel card" id="cSmoke"><small>💨 Smoke Level</small><b id="vSmoke">--</b><span id="sSmoke">No data</span></div>
+        <div class="panel card" id="cGas"><small>🛢️ LPG / Gas (Kitchen)</small><b id="vGas">--</b><span id="sGas">No data</span></div>
+        <div class="panel card" id="cFlame"><small>🔥 Flame Status</small><b id="vFlame">--</b><span id="sFlame">No data</span></div>
+        <div class="panel card" id="cTemp"><small>🌡️ Temperature</small><b id="vTemp">--</b><span id="sTemp">No data</span></div>
+        <div class="panel card" id="cRisk"><small>🛡️ Risk Score</small><b id="vRisk">--</b><span id="sRisk">No data</span></div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="hd"><h3>📈 Real-Time Sensor Graph</h3>
+            <div class="tabs" id="liveTabs"><button data-m="5" class="on">5m</button><button data-m="30">30m</button><button data-m="60">1h</button></div></div>
+          <div class="legend"><i style="background:#2d8cff"></i>Smoke (ppm, left)<i style="background:#ff9a1f"></i>Temperature (°C, right)<i style="background:#a855f7"></i>LPG/Gas (ppm, left)<i style="background:#ff3b4e"></i>Flame</div>
+          <canvas id="liveChart"></canvas>
+        </div>
+        <div class="panel">
+          <h3>🎥 Live Classroom View</h3>
+          <div class="cam" id="cam">Camera placeholder<br><small>Add &lt;img src="http://CAM_IP/stream"&gt; here</small></div>
+        </div>
+      </div>
+
+      <div class="grid2b">
+        <div class="panel">
+          <h3>⚙️ Quick Controls</h3>
+          <div class="btns">
+            <button class="btn" id="btnTest">🔔 Test Alert</button>
+            <button class="btn" id="btnMute">🔕 Mute Alarm</button>
+            <button class="btn" id="btnRefresh">🔄 Refresh</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="hd"><h3>🕒 Recent Events</h3><a class="link" data-go="alerts">View All →</a></div>
+          <ul id="evList" class="evs"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= READINGS ================= -->
+    <section id="v-readings" class="view" hidden>
+      <h2 class="vt">📟 Sensor Readings</h2>
+      <div class="grid3">
+        <div class="panel rd" id="rSmoke">
+          <h3>💨 Smoke / Gas (MQ-2)</h3><div class="big" id="rSmokeV">--</div>
+          <div class="bar"><div class="fill" id="rSmokeF"></div><i class="mk" id="mkSmokeW"></i><i class="mk c" id="mkSmokeC"></i></div>
+          <div class="mm"><span>Min <b id="rSmokeMin">--</b></span><span>Avg <b id="rSmokeAvg">--</b></span><span>Max <b id="rSmokeMax">--</b></span></div>
+        </div>
+        <div class="panel rd" id="rTemp">
+          <h3>🌡️ Temperature (LM35)</h3><div class="big" id="rTempV">--</div>
+          <div class="bar"><div class="fill" id="rTempF"></div><i class="mk" id="mkTempW"></i><i class="mk c" id="mkTempC"></i></div>
+          <div class="mm"><span>Min <b id="rTempMin">--</b></span><span>Avg <b id="rTempAvg">--</b></span><span>Max <b id="rTempMax">--</b></span></div>
+        </div>
+        <div class="panel rd" id="rGas">
+          <h3>🛢️ LPG / Gas Leak (MQ-2 kitchen)</h3><div class="big" id="rGasV">--</div>
+          <div class="bar"><div class="fill" id="rGasF"></div><i class="mk" id="mkGasW"></i><i class="mk c" id="mkGasC"></i></div>
+          <div class="mm"><span>Min <b id="rGasMin">--</b></span><span>Avg <b id="rGasAvg">--</b></span><span>Max <b id="rGasMax">--</b></span></div>
+        </div>
+        <div class="panel rd" id="rFlame">
+          <h3>🔥 Flame Sensor (IR)</h3><div class="big" id="rFlameV">--</div>
+          <p class="mut" id="rFlameS">No data</p>
+          <div class="mm"><span>Samples <b id="rN">0</b></span><span>Last update <b id="rLast">--</b></span></div>
+        </div>
+      </div>
+      <div class="grid2b">
+        <div class="panel"><h3>📡 Live Serial Data</h3><pre id="raw" class="raw">Waiting for data… (format: smoke,temp,flame)</pre></div>
+        <div class="panel"><h3>ℹ️ Sensor Information</h3>
+          <table class="tbl"><thead><tr><th>Sensor</th><th>Pin</th><th>Unit</th><th>Warning</th><th>Critical</th></tr></thead>
+          <tbody><tr><td>MQ-2 smoke</td><td>A0</td><td>ppm</td><td id="iSW"></td><td id="iSC"></td></tr>
+          <tr><td>LM35 temp</td><td>A1</td><td>°C</td><td id="iTW"></td><td id="iTC"></td></tr>
+          <tr><td>MQ-2 LPG (kitchen)</td><td>A2</td><td>ppm</td><td id="iGW"></td><td id="iGC"></td></tr>
+          <tr><td>Flame IR</td><td>D2</td><td>0/1</td><td>–</td><td>Flame = 1</td></tr></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+    <section id="v-history" class="view" hidden>
+      <div class="hd"><h2 class="vt">🕘 History</h2>
+        <div class="btns">
+          <select id="hRange" class="inp"><option value="1">Last 1 hour</option><option value="6">Last 6 hours</option><option value="24" selected>Last 24 hours</option><option value="168">Last 7 days</option><option value="0">All saved</option></select>
+          <button class="btn" id="btnCsv">⬇ Export CSV</button>
+          <button class="btn" id="btnClearH">🗑 Clear</button>
+        </div></div>
+      <div class="panel">
+        <div class="legend"><i style="background:#2d8cff"></i>Smoke (ppm, left)<i style="background:#ff9a1f"></i>Temperature (°C, right)<i style="background:#a855f7"></i>LPG/Gas (ppm, left)<i style="background:#ff3b4e"></i>Flame</div>
+        <canvas id="histChart"></canvas>
+      </div>
+      <div class="cards" id="hStats"></div>
+      <div class="panel"><h3>Recent saved readings <small class="mut">(latest 100 in range)</small></h3>
+        <div class="scroll"><table class="tbl"><thead><tr><th>Time</th><th>Smoke (ppm)</th><th>Temp (°C)</th><th>LPG/Gas (ppm)</th><th>Flame</th><th>Risk</th></tr></thead><tbody id="hBody"></tbody></table></div></div>
+    </section>
+
+    <!-- ================= ALERTS ================= -->
+    <section id="v-alerts" class="view" hidden>
+      <div class="hd"><h2 class="vt">🔔 Alerts</h2>
+        <div class="btns"><button class="btn" id="btnAckAll">✔ Acknowledge all</button><button class="btn" id="btnClearA">🗑 Clear</button></div></div>
+      <div class="panel scroll"><table class="tbl"><thead><tr><th>Time</th><th>Type</th><th>Severity</th><th>Details</th><th>Status</th><th></th></tr></thead><tbody id="aBody"></tbody></table></div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section id="v-settings" class="view" hidden>
+      <h2 class="vt">⚙️ Settings</h2>
+      <div class="panel">
+        <div class="form">
+          <label>Smoke warning (ppm)<input class="inp" type="number" id="smokeWarn"></label>
+          <label>Smoke critical (ppm)<input class="inp" type="number" id="smokeCrit"></label>
+          <label>LPG/Gas warning (ppm)<input class="inp" type="number" id="gasWarn"></label>
+          <label>LPG/Gas critical (ppm)<input class="inp" type="number" id="gasCrit"></label>
+          <label>Temperature warning (°C)<input class="inp" type="number" id="tempWarn"></label>
+          <label>Temperature critical (°C)<input class="inp" type="number" id="tempCrit"></label>
+          <label>Alert duration (seconds)<input class="inp" type="number" id="alertSecs" min="5"><small>How long an alert stays on screen and keeps sounding after readings return to normal.</small></label>
+          <label>Save history every (seconds)<input class="inp" type="number" id="logEvery" min="1"></label>
+          <label>Serial baud rate<input class="inp" type="number" id="baud"><small>Must match Serial.begin() in the Arduino sketch.</small></label>
+          <label class="chk"><input type="checkbox" id="sound"> Sound alarm in browser</label>
+        </div>
+        <div class="btns"><button class="btn primary" id="btnSave">💾 Save settings</button><button class="btn" id="btnReset">Reset defaults</button><span id="saved" class="mut"></span></div>
+      </div>
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+    <section id="v-about" class="view" hidden>
+      <h2 class="vt">ℹ️ About CampusPulse AI</h2>
+      <div class="panel prose">
+        <p>CampusPulse AI is a classroom fire detection dashboard. An Arduino reads a smoke sensor, a temperature sensor and a flame sensor, and sends the values over USB to this page.</p>
+        <h3>Data format</h3><p>One line per reading at the configured baud rate: <code>smoke,temp,flame,gas</code> e.g. <code>18,29.4,0,42</code> (the 4th value is the kitchen MQ-2 / LPG reading and is optional)</p>
+        <h3>How the risk score works</h3><p>Smoke contributes up to 60 points, temperature rise above 25 °C up to 40 points, and any flame detection sets the score to 100%.</p>
+        <h3>LPG gas detection</h3><p>A second MQ-2 sensor in the kitchen reports a gas level. Above the gas warning limit you get a WARNING; above the critical limit a CRITICAL "LPG Gas Leak" alert with safety instructions.</p>
+        <h3>Alert levels</h3><p><b class="ok">SAFE</b> – all readings below warning limits. <b class="wr">WARNING</b> – smoke or temperature above warning limit. <b class="bd">CRITICAL</b> – flame detected or critical limits exceeded.</p>
+        <h3>Storage</h3><p>Settings, history and alerts are saved in this browser (localStorage). Use Export CSV to keep a copy.</p>
+        <p class="mut">Web Serial requires Chrome or Edge on a computer, from a local file or an HTTPS page.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<footer><b><i>CampusPulse AI</i> — Because Safety Should Be Smart!</b><span>📶 Wireless Monitoring &nbsp; 🛡️ AI Risk Analysis &nbsp; 📊 Smart Alerts</span></footer>
+<script src="script.js"></script>
+</body>
+</html>
