@@ -97,7 +97,7 @@ function render() {
   const sl = has ? (s >= cfg.smokeCrit ? 'CRITICAL' : s >= cfg.smokeWarn ? 'WARNING' : 'SAFE') : null;
   const tl = has ? (c >= cfg.tempCrit ? 'CRITICAL' : c >= cfg.tempWarn ? 'WARNING' : 'SAFE') : null;
   const lab = l => l === 'SAFE' ? '✔ Normal' : l === 'WARNING' ? '⚠ Warning' : '🚨 Critical';
-  setCard('#cSmoke', has ? COL[sl] : 'var(--mut)', has ? Math.round(s) + 'ADC' : '--', has ? lab(sl) : 'No data', '#vSmoke', '#sSmoke');
+  setCard('#cSmoke', has ? COL[sl] : 'var(--mut)', has ? Math.round(s) + ' ADC' : '--', has ? lab(sl) : 'No data', '#vSmoke', '#sSmoke');
   setCard('#cFlame', has ? (f ? COL.CRITICAL : COL.SAFE) : 'var(--mut)', has ? (f ? 'FLAME!' : 'No Flame') : '--', has ? (f ? '🚨 Danger' : '✔ Safe') : 'No data', '#vFlame', '#sFlame');
   setCard('#cTemp', has ? COL[tl] : 'var(--mut)', has ? c.toFixed(1) + ' °C' : '--', has ? lab(tl) : 'No data', '#vTemp', '#sTemp');
   const gl = has && st.g !== null ? (st.g >= cfg.gasCrit ? 'CRITICAL' : st.g >= cfg.gasWarn ? 'WARNING' : 'SAFE') : null;
