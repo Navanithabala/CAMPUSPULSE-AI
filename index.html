@@ -38,7 +38,7 @@
 
       <div class="cards">
         <div class="panel card" id="cSmoke"><small>💨 Smoke Level</small><b id="vSmoke">--</b><span id="sSmoke">No data</span></div>
-        <div class="panel card" id="cGas"><small>🛢️ LPG / Gas (Kitchen)</small><b id="vGas">--</b><span id="sGas">No data</span></div>
+        <div class="panel card" id="cGas"><small>💨 MQ-2 Sensor (Raw ADC)</small><b id="vGas">--</b><span id="sGas">Waiting for data</span></div>
         <div class="panel card" id="cFlame"><small>🔥 Flame Status</small><b id="vFlame">--</b><span id="sFlame">No data</span></div>
         <div class="panel card" id="cTemp"><small>🌡️ Temperature</small><b id="vTemp">--</b><span id="sTemp">No data</span></div>
         <div class="panel card" id="cRisk"><small>🛡️ Risk Score</small><b id="vRisk">--</b><span id="sRisk">No data</span></div>
@@ -48,7 +48,7 @@
         <div class="panel">
           <div class="hd"><h3>📈 Real-Time Sensor Graph</h3>
             <div class="tabs" id="liveTabs"><button data-m="5" class="on">5m</button><button data-m="30">30m</button><button data-m="60">1h</button></div></div>
-          <div class="legend"><i style="background:#2d8cff"></i>Smoke (ppm, left)<i style="background:#ff9a1f"></i>Temperature (°C, right)<i style="background:#a855f7"></i>LPG/Gas (ppm, left)<i style="background:#ff3b4e"></i>Flame</div>
+         <div class="legend"><i style="background:#2d8cff"></i>MQ-2 Raw ADC <i style="background:#ff9a1f"></i>Temperature (°C) <i style="background:#ff3b4e"></i>Flame</div>
           <canvas id="liveChart"></canvas>
         </div>
 <div class="panel">
@@ -85,7 +85,7 @@
       <h2 class="vt">📟 Sensor Readings</h2>
       <div class="grid3">
         <div class="panel rd" id="rSmoke">
-          <h3>💨 Smoke / Gas (MQ-2)</h3><div class="big" id="rSmokeV">--</div>
+          <h3>🔥 MQ-2 Sensor (Raw ADC)</h3><div class="big" id="rSmokeV">--</div>
           <div class="bar"><div class="fill" id="rSmokeF"></div><i class="mk" id="mkSmokeW"></i><i class="mk c" id="mkSmokeC"></i></div>
           <div class="mm"><span>Min <b id="rSmokeMin">--</b></span><span>Avg <b id="rSmokeAvg">--</b></span><span>Max <b id="rSmokeMax">--</b></span></div>
         </div>
@@ -94,7 +94,7 @@
           <div class="bar"><div class="fill" id="rTempF"></div><i class="mk" id="mkTempW"></i><i class="mk c" id="mkTempC"></i></div>
           <div class="mm"><span>Min <b id="rTempMin">--</b></span><span>Avg <b id="rTempAvg">--</b></span><span>Max <b id="rTempMax">--</b></span></div>
         </div>
-        <div class="panel rd" id="rGas">
+        <div class="panel rd" id="rGas" style="display:none">
           <h3>🛢️ LPG / Gas Leak (MQ-2 kitchen)</h3><div class="big" id="rGasV">--</div>
           <div class="bar"><div class="fill" id="rGasF"></div><i class="mk" id="mkGasW"></i><i class="mk c" id="mkGasC"></i></div>
           <div class="mm"><span>Min <b id="rGasMin">--</b></span><span>Avg <b id="rGasAvg">--</b></span><span>Max <b id="rGasMax">--</b></span></div>
@@ -109,10 +109,9 @@
         <div class="panel"><h3>📡 Live Serial Data</h3><pre id="raw" class="raw">Waiting for data… (format: smoke,temp,flame)</pre></div>
         <div class="panel"><h3>ℹ️ Sensor Information</h3>
           <table class="tbl"><thead><tr><th>Sensor</th><th>Pin</th><th>Unit</th><th>Warning</th><th>Critical</th></tr></thead>
-          <tbody><tr><td>MQ-2 smoke</td><td>A0</td><td>ppm</td><td id="iSW"></td><td id="iSC"></td></tr>
+          <tbody><tr><td>MQ-2 Sensor</td><td>A0</td><td>Raw ADC</td><td id="iSW"></td><td id="iSC"></td></tr>
           <tr><td>LM35 temp</td><td>A1</td><td>°C</td><td id="iTW"></td><td id="iTC"></td></tr>
-          <tr><td>MQ-2 LPG (kitchen)</td><td>A2</td><td>ppm</td><td id="iGW"></td><td id="iGC"></td></tr>
-          <tr><td>Flame IR</td><td>D2</td><td>0/1</td><td>–</td><td>Flame = 1</td></tr></tbody></table>
+            <tr><td>Flame IR</td><td>D2</td><td>0/1</td><td>–</td><td>Flame = 1</td></tr></tbody></table>
         </div>
       </div>
     </section>
@@ -126,12 +125,12 @@
           <button class="btn" id="btnClearH">🗑 Clear</button>
         </div></div>
       <div class="panel">
-        <div class="legend"><i style="background:#2d8cff"></i>Smoke (ppm, left)<i style="background:#ff9a1f"></i>Temperature (°C, right)<i style="background:#a855f7"></i>LPG/Gas (ppm, left)<i style="background:#ff3b4e"></i>Flame</div>
+        <div class="legend"><i style="background:#2d8cff"></i>MQ-2 Raw ADC <i style="background:#ff9a1f"></i>Temperature (°C) <i style="background:#ff3b4e"></i>Flame</div>
         <canvas id="histChart"></canvas>
       </div>
       <div class="cards" id="hStats"></div>
       <div class="panel"><h3>Recent saved readings <small class="mut">(latest 100 in range)</small></h3>
-        <div class="scroll"><table class="tbl"><thead><tr><th>Time</th><th>Smoke (ppm)</th><th>Temp (°C)</th><th>LPG/Gas (ppm)</th><th>Flame</th><th>Risk</th></tr></thead><tbody id="hBody"></tbody></table></div></div>
+        <div class="scroll"><table class="tbl"><thead><tr><th>Time</th><th>MQ-2 Raw ADC</th><th>Temperature (°C)</th><th>Flame</th><th>Risk</th></tr></thead><tbody id="hBody"></tbody></table></div></div>
     </section>
 
     <!-- ================= ALERTS ================= -->
