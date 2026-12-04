@@ -180,25 +180,54 @@ function chart(cv, d) {
     d.forEach(p => { if (p[key] == null) { on = false; return; } const Y = Tm + ph * (1 - Math.min(p[key], max) / max); on ? x.lineTo(X(p.t), Y) : x.moveTo(X(p.t), Y); on = true; });
     x.stroke();
   };
-  line('s', '#2d8cff', 1000); line('g', '#a855f7', 1000); line('c', '#ff9a1f', 100);
+  line('s', '#2d8cff', 1000);
+line('c', '#ff9a1f', 100);
 }
 function drawLive() { chart($('#liveChart'), live.filter(p => p.t > Date.now() - liveMin * 60000)); }
 
 /* ---------- history ---------- */
 function histRange() { const h = +$('#hRange').value; return h ? hist.filter(p => p.t > Date.now() - h * 3600000) : hist; }
 function renderHistory() {
-  const d = histRange(); chart($('#histChart'), d);
-  const stat = (lbl, v) => `<div class="panel card" style="--c:var(--blue)"><small>${lbl}</small><b>${v}</b></div>`;
+  const d = histRange();
+  chart($('#histChart'), d);
+
+  const stat = (lbl, v) =>
+    `<div class="panel card" style="--c:var(--blue)">
+      <small>${lbl}</small><b>${v}</b>
+    </div>`;
+
   if (d.length) {
-    const S = d.map(p => p.s), C = d.map(p => p.c);
-    $('#hStats').innerHTML = stat('Samples', d.length) + stat('Smoke max / avg', Math.max(...S) + ' / ' + Math.round(S.reduce((a, b) => a + b) / S.length) + ' ppm')
-      + (d.some(p => p.g != null) ? stat('LPG/Gas max', Math.max(...d.map(p => p.g ?? 0)) + ' ppm') : '') + stat('Temp max / avg', Math.max(...C).toFixed(1) + ' / ' + (C.reduce((a, b) => a + b) / C.length).toFixed(1) + ' °C') + stat('Flame events', d.filter(p => p.f).length);
-  } else $('#hStats').innerHTML = stat('Samples', 0);
-  $('#hBody').innerHTML = d.slice(-100).reverse().map(p => `<tr><td>${fmtDT(p.t)}</td><td>${p.s}</td><td>${p.c}</td><td>${p.g ?? '--'}</td><td>${p.f ? '🔥 Yes' : 'No'}</td><td>${p.r}%</td></tr>`).join('') || '<tr><td colspan="6" class="mut">No saved readings in this range.</td></tr>';
+    const S = d.map(p => p.s);
+    const C = d.map(p => p.c);
+
+    $('#hStats').innerHTML =
+      stat('Samples', d.length) +
+      stat('MQ-2 Max / Avg',
+        Math.max(...S) + ' / ' +
+        Math.round(S.reduce((a, b) => a + b) / S.length) + ' ADC') +
+      stat('Temp Max / Avg',
+        Math.max(...C).toFixed(1) + ' / ' +
+        (C.reduce((a, b) => a + b) / C.length).toFixed(1) + ' °C') +
+      stat('Flame Events', d.filter(p => p.f).length);
+  } else {
+    $('#hStats').innerHTML = stat('Samples', 0);
+  }
+
+  $('#hBody').innerHTML =
+    d.slice(-100).reverse().map(p =>
+      `<tr>
+        <td>${fmtDT(p.t)}</td>
+        <td>${p.s} ADC</td>
+        <td>${p.c} °C</td>
+        <td>${p.f ? '🔥 Yes' : 'No'}</td>
+        <td>${p.r}%</td>
+      </tr>`
+    ).join('') ||
+    '<tr><td colspan="5" class="mut">No saved readings in this range.</td></tr>';
 }
 $('#hRange').onchange = renderHistory;
 $('#btnCsv').onclick = () => {
-  const rows = ['time,smoke_ppm,temp_c,gas_ppm,flame,risk', ...histRange().map(p => [new Date(p.t).toISOString(), p.s, p.c, p.g ?? '', p.f, p.r].join(','))];
+const rows = ['time,mq2_raw_adc,temp_c,flame,risk', ...histRange().map(p => [new Date(p.t).toISOString(), p.s, p.c, p.f, p.r].join(','))];
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
   a.download = 'campuspulse_history.csv'; a.click();
 };
@@ -277,7 +306,7 @@ function resetLive() {
   Object.assign(st, { s: null, c: null, f: 0, g: null, r: 0, last: 0, n: 0, ng: 0, min: { s: 1e9, c: 1e9, g: 1e9 }, max: { s: -1e9, c: -1e9, g: -1e9 }, sum: { s: 0, c: 0, g: 0 } });
   live.length = 0; latch.until = 0; latch.lvl = 'SAFE'; latch.rank = 0; latch.silenced = false; test = 0; lastLog = 0;
   ['rSmokeMin', 'rSmokeAvg', 'rSmokeMax', 'rTempMin', 'rTempAvg', 'rTempMax', 'rGasMin', 'rGasAvg', 'rGasMax', 'rLast'].forEach(id => $('#' + id).textContent = '--');
-  $('#rN').textContent = '0'; $('#raw').textContent = 'Waiting for data… (format: smoke,temp,flame,gas)';
+  $('#rN').textContent = '0'; $('#raw').textContent = 'Waiting for data… (format: mq2Raw,tempC,flameDetected)';
   render();
 }
 async function readLoop() {
