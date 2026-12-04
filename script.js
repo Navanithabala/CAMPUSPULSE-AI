@@ -3,7 +3,18 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const ld = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d } catch (e) { return d } };
 const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 
-const DEF = { smokeWarn: 150, smokeCrit: 300, tempWarn: 40, tempCrit: 55, alertSecs: 60, logEvery: 5, baud: 9600, sound: true };
+const DEF = {
+  smokeWarn: 150,
+  smokeCrit: 300,
+  gasWarn: 150,
+  gasCrit: 300,
+  tempWarn: 40,
+  tempCrit: 55,
+  alertSecs: 60,
+  logEvery: 5,
+  baud: 9600,
+  sound: true
+};
 let cfg = { ...DEF, ...ld('cp_cfg', {}) };
 let hist = ld('cp_hist', []);     // {t,s,c,f,r}
 let alerts = ld('cp_alerts', []); // {id,t,type,sev,msg,ack}
@@ -310,20 +321,26 @@ let port, reader, connected = false, closing = false;
 function parseLine(l) {
   const p = l.split(',').map(Number);
 
-  // Arduino sends: mq2Raw,tempC,flameDetected
+  // Arduino: Temperature, Smoke, Flame, Emergency
   if (
-    p.length === 3 &&
+    p.length === 4 &&
     p.every(Number.isFinite) &&
-    (p[2] === 0 || p[2] === 1)
+    (p[2] === 0 || p[2] === 1) &&
+    (p[3] === 0 || p[3] === 1)
   ) {
-    const mq2Raw = p[0];
-    const tempC = p[1];
+    const tempF = p[0];
+    const smokeRaw = p[1];
     const flameDetected = p[2];
+    const emergency = p[3];
 
-    process(mq2Raw, tempC, flameDetected, l, null);
+    // Dashboard workaround: assume first value is Fahrenheit
+    const tempC = (tempF - 32) * 5 / 9;
+
+    process(smokeRaw, tempC, flameDetected, l, null);
+
   } else if (l) {
     $('#raw').textContent =
-      fmtT(Date.now()) + '  (ignored) ' + l + '\n' +
+      fmtT(Date.now()) + ' (ignored) ' + l + '\n' +
       $('#raw').textContent;
   }
 }
@@ -341,7 +358,7 @@ function resetLive() {
   Object.assign(st, { s: null, c: null, f: 0, g: null, r: 0, last: 0, n: 0, ng: 0, min: { s: 1e9, c: 1e9, g: 1e9 }, max: { s: -1e9, c: -1e9, g: -1e9 }, sum: { s: 0, c: 0, g: 0 } });
   live.length = 0; latch.until = 0; latch.lvl = 'SAFE'; latch.rank = 0; latch.silenced = false; test = 0; lastLog = 0;
   ['rSmokeMin', 'rSmokeAvg', 'rSmokeMax', 'rTempMin', 'rTempAvg', 'rTempMax', 'rGasMin', 'rGasAvg', 'rGasMax', 'rLast'].forEach(id => $('#' + id).textContent = '--');
-  $('#rN').textContent = '0'; $('#raw').textContent = 'Waiting for data… (format: mq2Raw,tempC,flameDetected)';
+  $('#rN').textContent = '0';$('#raw').textContent = 'Waiting for data… (format: temperature,smoke,flame,emergency)';
   render();
 }
 async function readLoop() {
