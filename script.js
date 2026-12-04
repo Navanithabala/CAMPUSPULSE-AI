@@ -37,14 +37,26 @@ function ev(msg, col) {
 }
 function newAlert(L, s, c, f, g) {
   const why = [];
+
   if (f) why.push('Flame detected');
-  if (s >= cfg.smokeWarn) why.push('Smoke ' + Math.round(s) + ' ppm');
-  if (c >= cfg.tempWarn) why.push('Temp ' + c.toFixed(1) + ' °C');
-  const gasHit = g != null && g >= cfg.gasWarn;
-  if (gasHit) why.push('LPG/Gas ' + Math.round(g) + ' ppm');
-  const type = f ? 'Flame' : gasHit ? 'LPG Gas Leak' : (s >= cfg.smokeWarn && c >= cfg.tempWarn) ? 'Smoke + Heat' : s >= cfg.smokeWarn ? 'Smoke' : 'Temperature';
-  alerts.unshift({ id: Date.now(), t: Date.now(), type, sev: L, msg: why.join(', '), ack: false });
+  if (s >= cfg.smokeWarn) why.push('Smoke level: ' + Math.round(s) + ' ADC');
+  if (c >= cfg.tempWarn) why.push('Temperature: ' + c.toFixed(1) + ' °C');
+
+  const type = f ? 'Flame' :
+    (s >= cfg.smokeWarn && c >= cfg.tempWarn) ? 'Smoke + Heat' :
+    s >= cfg.smokeWarn ? 'Smoke' : 'Temperature';
+
+  alerts.unshift({
+    id: Date.now(),
+    t: Date.now(),
+    type,
+    sev: L,
+    msg: why.join(', '),
+    ack: false
+  });
+
   if (alerts.length > 500) alerts.length = 500;
+
   sv('cp_alerts', alerts);
   ev(L + ': ' + why.join(', '), COL[L]);
   renderAlerts();
