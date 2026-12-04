@@ -1,4 +1,4 @@
-/* CampusPulse AI — Arduino format: temperature,smoke,flame,emergency */   e.g. 18,29.4,0,42  (gas = kitchen MQ-2 / LPG; 4th value optional) */
+// CampusPulse AI — Arduino format: temperature,smoke,flame,emergency
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const ld = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d } catch (e) { return d } };
 const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
