@@ -3,7 +3,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const ld = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d } catch (e) { return d } };
 const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} };
 
-const DEF = { smokeWarn: 150, smokeCrit: 300, tempWarn: 40, tempCrit: 55, gasWarn: 200, gasCrit: 400, alertSecs: 60, logEvery: 5, baud: 9600, sound: true };
+const DEF = { smokeWarn: 150, smokeCrit: 300, tempWarn: 40, tempCrit: 55, alertSecs: 60, logEvery: 5, baud: 9600, sound: true };
 let cfg = { ...DEF, ...ld('cp_cfg', {}) };
 let hist = ld('cp_hist', []);     // {t,s,c,f,r}
 let alerts = ld('cp_alerts', []); // {id,t,type,sev,msg,ack}
@@ -18,13 +18,29 @@ let test = 0, muted = false, lastLog = 0, liveMin = 5, tickN = 0;
 /* ---------- logic ---------- */
 function risk(s, c, f, g) {
   if (f) return 100;
-  const base = Math.min(s / cfg.smokeCrit, 1) * 60 + Math.min(Math.max(c - 25, 0) / (cfg.tempCrit - 25), 1) * 40;
-  const gas = g != null ? Math.min(g / cfg.gasCrit, 1) * 80 : 0;   // LPG leak raises the risk score too
-  return Math.round(Math.max(base, gas));
+
+  const smokeScore = Math.min(s / cfg.smokeCrit, 1) * 60;
+  const gasScore = Math.min(s / cfg.gasCrit, 1) * 80;
+  const tempScore = Math.min(
+    Math.max(c - 25, 0) / (cfg.tempCrit - 25), 1
+  ) * 40;
+
+  return Math.round(Math.max(smokeScore + tempScore, gasScore));
 }
 function level(s, c, f, g) {
-  if (f || s >= cfg.smokeCrit || c >= cfg.tempCrit || (g != null && g >= cfg.gasCrit)) return 'CRITICAL';
-  if (s >= cfg.smokeWarn || c >= cfg.tempWarn || (g != null && g >= cfg.gasWarn)) return 'WARNING';
+  if (
+    f ||
+    s >= cfg.smokeCrit ||
+    s >= cfg.gasCrit ||
+    c >= cfg.tempCrit
+  ) return 'CRITICAL';
+
+  if (
+    s >= cfg.smokeWarn ||
+    s >= cfg.gasWarn ||
+    c >= cfg.tempWarn
+  ) return 'WARNING';
+
   return 'SAFE';
 }
 const fmtT = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -100,15 +116,33 @@ function render() {
   setCard('#cSmoke', has ? COL[sl] : 'var(--mut)', has ? Math.round(s) + ' ADC' : '--', has ? lab(sl) : 'No data', '#vSmoke', '#sSmoke');
   setCard('#cFlame', has ? (f ? COL.CRITICAL : COL.SAFE) : 'var(--mut)', has ? (f ? 'FLAME!' : 'No Flame') : '--', has ? (f ? '🚨 Danger' : '✔ Safe') : 'No data', '#vFlame', '#sFlame');
   setCard('#cTemp', has ? COL[tl] : 'var(--mut)', has ? c.toFixed(1) + ' °C' : '--', has ? lab(tl) : 'No data', '#vTemp', '#sTemp');
-  const gl = has && st.g !== null ? (st.g >= cfg.gasCrit ? 'CRITICAL' : st.g >= cfg.gasWarn ? 'WARNING' : 'SAFE') : null;
-  setCard('#cGas', gl ? COL[gl] : 'var(--mut)', gl ? Math.round(st.g) + ' ppm' : '--', gl ? (gl === 'SAFE' ? '✔ No leak' : gl === 'WARNING' ? '⚠ Gas rising' : '🚨 LPG LEAK') : (has ? 'No gas sensor data' : 'No data'), '#vGas', '#sGas');
+  const gl = has
+  ? (s >= cfg.gasCrit ? 'CRITICAL' : s >= cfg.gasWarn ? 'WARNING' : 'SAFE')
+  : null;
+
+setCard(
+  '#cGas',
+  gl ? COL[gl] : 'var(--mut)',
+  gl ? Math.round(s) + ' ADC' : '--',
+  gl === 'SAFE' ? '✔ No elevated response' :
+  gl === 'WARNING' ? '⚠ Possible smoke / gas hazard' :
+  gl === 'CRITICAL' ? '🚨 High smoke / gas response' : 'No data',
+  '#vGas',
+  '#sGas'
+);
   const rl = st.r > 60 ? 'CRITICAL' : st.r > 30 ? 'WARNING' : 'SAFE';
   setCard('#cRisk', has ? COL[rl] : 'var(--mut)', has ? st.r + '%' : '--', has ? (rl === 'SAFE' ? 'Low Risk' : rl === 'WARNING' ? 'Medium Risk' : 'High Risk') : 'No data', '#vRisk', '#sRisk');
   // readings view
   const rd = (id, l, big, fill) => { $(id).style.setProperty('--c', l ? COL[l] : 'var(--mut)'); };
   rd('#rSmoke', sl); rd('#rTemp', tl); rd('#rFlame', has ? (f ? 'CRITICAL' : 'SAFE') : null); rd('#rGas', gl);
-  $('#rGasV').textContent = gl ? Math.round(st.g) + ' ppm' : '--'; $('#rGasF').style.width = gl ? Math.min(st.g / 10, 100) + '%' : '0';
-  if (gl) { $('#rGasMin').textContent = Math.round(st.min.g); $('#rGasMax').textContent = Math.round(st.max.g); $('#rGasAvg').textContent = Math.round(st.sum.g / st.ng); }
+ $('#rGasV').textContent = has ? Math.round(s) + ' ADC' : '--';
+$('#rGasF').style.width = has ? Math.min(s / 10, 100) + '%' : '0';
+
+if (has) {
+  $('#rGasMin').textContent = Math.round(st.min.s);
+  $('#rGasMax').textContent = Math.round(st.max.s);
+  $('#rGasAvg').textContent = Math.round(st.sum.s / st.n);
+}
   $('#rSmokeV').textContent = has ? Math.round(s) + ' ADC' : '--'; $('#rSmokeF').style.width = has ? Math.min(s / 10, 100) + '%' : '0';
   $('#rTempV').textContent = has ? c.toFixed(1) + ' °C' : '--'; $('#rTempF').style.width = has ? Math.min(c, 100) + '%' : '0';
   $('#rFlameV').textContent = has ? (f ? 'FLAME' : 'None') : '--'; $('#rFlameS').textContent = has ? (f ? '🚨 Flame detected!' : '✔ No flame detected') : 'No data';
@@ -251,7 +285,8 @@ function loadForm() {
   FIELDS.forEach(k => $('#' + k).value = cfg[k]); $('#sound').checked = cfg.sound;
   $('#iSW').textContent = '≥ ' + cfg.smokeWarn; $('#iSC').textContent = '≥ ' + cfg.smokeCrit;
   $('#iTW').textContent = '≥ ' + cfg.tempWarn; $('#iTC').textContent = '≥ ' + cfg.tempCrit;
-  $('#iGW').textContent = '≥ ' + cfg.gasWarn; $('#iGC').textContent = '≥ ' + cfg.gasCrit;
+  $('#iGW').textContent = '≥ ' + cfg.gasWarn;
+  $('#iGC').textContent = '≥ ' + cfg.gasCrit;
   const m = (id, v, max) => $(id).style.left = Math.min(v / max * 100, 100) + '%';
   m('#mkSmokeW', cfg.smokeWarn, 1000); m('#mkSmokeC', cfg.smokeCrit, 1000); m('#mkTempW', cfg.tempWarn, 100); m('#mkTempC', cfg.tempCrit, 100); m('#mkGasW', cfg.gasWarn, 1000); m('#mkGasC', cfg.gasCrit, 1000);
 }
