@@ -160,22 +160,99 @@
       </div>
     </section>
 
-    <!-- ================= ABOUT ================= -->
-    <section id="v-about" class="view" hidden>
-      <h2 class="vt">ℹ️ About CampusPulse AI</h2>
-      <div class="panel prose">
-        <p>CampusPulse AI is a classroom fire detection dashboard. An Arduino reads a smoke sensor, a temperature sensor and a flame sensor, and sends the values over USB to this page.</p>
-        <h3>Data format</h3><p>One line per reading at the configured baud rate: <code>smoke,temp,flame,gas</code> e.g. <code>18,29.4,0,42</code> (the 4th value is the kitchen MQ-2 / LPG reading and is optional)</p>
-        <h3>How the risk score works</h3><p>Smoke contributes up to 60 points, temperature rise above 25 °C up to 40 points, and any flame detection sets the score to 100%.</p>
-        <h3>LPG gas detection</h3><p>A second MQ-2 sensor in the kitchen reports a gas level. Above the gas warning limit you get a WARNING; above the critical limit a CRITICAL "LPG Gas Leak" alert with safety instructions.</p>
-        <h3>Alert levels</h3><p><b class="ok">SAFE</b> – all readings below warning limits. <b class="wr">WARNING</b> – smoke or temperature above warning limit. <b class="bd">CRITICAL</b> – flame detected or critical limits exceeded.</p>
-        <h3>Storage</h3><p>Settings, history and alerts are saved in this browser (localStorage). Use Export CSV to keep a copy.</p>
-        <p class="mut">Web Serial requires Chrome or Edge on a computer, from a local file or an HTTPS page.</p>
-      </div>
-    </section>
-  </main>
-</div>
-<footer><b><i>CampusPulse AI</i> — Because Safety Should Be Smart!</b><span>📶 Wireless Monitoring &nbsp; 🛡️ AI Risk Analysis &nbsp; 📊 Smart Alerts</span></footer>
-<script src="script.js"></script>
-</body>
-</html>
+   <!-- ================= ABOUT ================= -->
+<section id="v-about" class="view">
+  <div class="cp-hero">
+    <span class="cp-tag">SMART CAMPUS SAFETY</span>
+    <h1>CampusPulse <span>AI</span></h1>
+    <h2>Detect Early. Alert Instantly. Respond Smartly.</h2>
+    <p>
+      Building safer learning environments through smart sensors,
+      real-time monitoring and intelligent emergency alerts.
+    </p>
+    <div class="cp-pills">
+      <span>🔥 Flame Detection</span>
+      <span>💨 Smoke Monitoring</span>
+      <span>🌡️ Temperature Tracking</span>
+    </div>
+  </div>
+
+  <div class="cp-about-grid">
+    <article class="panel cp-about-card">
+      <div class="cp-icon">🚨</div>
+      <h3>What is CampusPulse AI?</h3>
+      <p>
+        CampusPulse AI is a smart classroom fire monitoring prototype
+        designed to identify potential fire-related hazards and provide
+        quick alerts. Arduino sensors collect environmental readings and
+        send them through USB to a live web dashboard.
+      </p>
+    </article>
+
+    <article class="panel cp-about-card">
+      <div class="cp-icon">⚡</div>
+      <h3>How It Works</h3>
+      <p>
+        The system monitors smoke, flame and temperature readings.
+        When a configured emergency condition is detected, the Arduino
+        activates a buzzer and warning LED while the dashboard displays
+        the sensor status.
+      </p>
+    </article>
+  </div>
+
+  <div class="panel cp-features">
+    <h2>Powerful Project Features</h2>
+    <div class="cp-feature-grid">
+      <div><b>📡 Real-Time Monitoring</b><p>View incoming sensor readings on the dashboard.</p></div>
+      <div><b>🔥 Flame Detection</b><p>Identify flame sensor activation and display an emergency warning.</p></div>
+      <div><b>🔔 Instant Local Alerts</b><p>Trigger a buzzer and red LED when an emergency is detected.</p></div>
+      <div><b>📊 Smart Dashboard</b><p>View readings, alerts, history and system status in one place.</p></div>
+      <div><b>🛡️ Rule-Based Risk Assessment</b><p>Evaluate sensor readings using configured warning and critical thresholds.</p></div>
+      <div><b>🔌 USB Connectivity</b><p>Transfer Arduino sensor data to the website using serial communication.</p></div>
+    </div>
+  </div>
+
+  <div class="cp-about-grid">
+    <article class="panel cp-about-card">
+      <div class="cp-icon">🎯</div>
+      <h3>Our Mission</h3>
+      <p>
+        To explore how accessible hardware and software can help
+        educational institutions monitor potential hazards and
+        improve emergency awareness.
+      </p>
+    </article>
+    <article class="panel cp-about-card">
+      <div class="cp-icon">🌍</div>
+      <h3>Our Vision</h3>
+      <p>
+        A future where smart technology supports safer classrooms
+        and more responsive campus environments.
+      </p>
+    </article>
+  </div>
+
+  <div class="panel cp-tech">
+    <h2>Technology Behind CampusPulse AI</h2>
+    <div class="cp-tech-tags">
+      <span>Arduino Uno</span>
+      <span>MQ-2 Sensor</span>
+      <span>LM35 Sensor</span>
+      <span>Flame Sensor</span>
+      <span>HTML</span>
+      <span>CSS</span>
+      <span>JavaScript</span>
+      <span>Web Serial API</span>
+    </div>
+  </div>
+
+  <div class="cp-bottom">
+    <h2>Technology with a Purpose.</h2>
+    <p>Smarter Monitoring. Safer Learning Environments.</p>
+    <small>
+      CampusPulse AI is an academic prototype for educational
+      demonstration. It is not a certified fire alarm or life-safety system.
+    </small>
+  </div>
+</section>
