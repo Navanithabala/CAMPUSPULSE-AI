@@ -233,8 +233,23 @@ function beep(freq) {
 let port, reader, connected = false, closing = false;
 function parseLine(l) {
   const p = l.split(',').map(Number);
-  if (p.length >= 3 && p.slice(0, 3).every(v => !isNaN(v))) process(p[0], p[1], p[2] ? 1 : 0, l, p.length >= 4 && !isNaN(p[3]) ? p[3] : null);
-  else if (l) $('#raw').textContent = fmtT(Date.now()) + '  (ignored) ' + l + '\n' + $('#raw').textContent;
+
+  // Arduino sends: mq2Raw,tempC,flameDetected
+  if (
+    p.length === 3 &&
+    p.every(Number.isFinite) &&
+    (p[2] === 0 || p[2] === 1)
+  ) {
+    const mq2Raw = p[0];
+    const tempC = p[1];
+    const flameDetected = p[2];
+
+    process(mq2Raw, tempC, flameDetected, l, null);
+  } else if (l) {
+    $('#raw').textContent =
+      fmtT(Date.now()) + '  (ignored) ' + l + '\n' +
+      $('#raw').textContent;
+  }
 }
 async function connect(p) {
   if (!('serial' in navigator)) { alert('Web Serial is not supported. Use Chrome or Edge on a computer.'); return; }
