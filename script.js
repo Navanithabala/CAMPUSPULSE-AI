@@ -296,8 +296,8 @@ function loadForm() {
   FIELDS.forEach(k => $('#' + k).value = cfg[k]); $('#sound').checked = cfg.sound;
   $('#iSW').textContent = '≥ ' + cfg.smokeWarn; $('#iSC').textContent = '≥ ' + cfg.smokeCrit;
   $('#iTW').textContent = '≥ ' + cfg.tempWarn; $('#iTC').textContent = '≥ ' + cfg.tempCrit;
-  $('#iGW').textContent = '≥ ' + cfg.gasWarn;
-  $('#iGC').textContent = '≥ ' + cfg.gasCrit;
+  if ($('#iGW')) $('#iGW').textContent = '≥ ' + cfg.gasWarn;
+if ($('#iGC')) $('#iGC').textContent = '≥ ' + cfg.gasCrit;
   const m = (id, v, max) => $(id).style.left = Math.min(v / max * 100, 100) + '%';
   m('#mkSmokeW', cfg.smokeWarn, 1000); m('#mkSmokeC', cfg.smokeCrit, 1000); m('#mkTempW', cfg.tempWarn, 100); m('#mkTempC', cfg.tempCrit, 100); m('#mkGasW', cfg.gasWarn, 1000); m('#mkGasC', cfg.gasCrit, 1000);
 }
