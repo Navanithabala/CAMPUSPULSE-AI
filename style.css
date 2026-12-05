@@ -221,3 +221,16 @@ footer i{color:var(--blue)}
     padding: 28px 16px;
   }
 }
+/* CampusPulse AI Header Logo */
+.logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo img {
+  width: 65px;
+  height: 65px;
+  object-fit: contain;
+  border-radius: 12px;
+}
